@@ -1,0 +1,69 @@
+1
+CREATE OR REPLACE PROCEDURE public.create_lease_contract(
+	IN p_id_administrator integer,
+	IN p_id_tenant integer,
+	IN p_bill_contract numeric,
+	IN p_date_start_contract date,
+	IN p_date_finish_contract date,
+	IN p_place_ids integer[])
+LANGUAGE 'plpgsql'
+AS $BODY$
+DECLARE
+    new_contract_id INTEGER;
+BEGIN
+    INSERT INTO Lease_contract (
+        id_administrator,
+        id_tenant,
+        bill_contract,
+        date_start_contract,
+        date_finish_contract
+    )
+    VALUES (
+        p_id_administrator,
+        p_id_tenant,
+        p_bill_contract,
+        p_date_start_contract,
+        p_date_finish_contract
+    )
+    RETURNING number_contract INTO new_contract_id;
+    UPDATE Place
+    SET number_contract = new_contract_id
+    WHERE id_place = ANY(p_place_ids);
+END;
+$BODY$;
+ALTER PROCEDURE public.create_lease_contract(integer, integer, numeric, date, date, integer[])
+    OWNER TO postgres;
+
+
+
+2
+
+CREATE OR REPLACE PROCEDURE public.edit_lease_contract(
+	IN p_number_contract integer,
+	IN p_id_administrator integer,
+	IN p_id_tenant integer,
+	IN p_bill_contract numeric,
+	IN p_date_start_contract date,
+	IN p_date_finish_contract date,
+	IN p_place_ids integer[])
+LANGUAGE 'plpgsql'
+AS $BODY$
+BEGIN
+    UPDATE Lease_contract
+    SET
+        id_administrator = p_id_administrator,
+        id_tenant = p_id_tenant,
+        bill_contract = p_bill_contract,
+        date_start_contract = p_date_start_contract,
+        date_finish_contract = p_date_finish_contract
+    WHERE number_contract = p_number_contract;
+    UPDATE Place
+    SET number_contract = NULL
+    WHERE number_contract = p_number_contract;
+    UPDATE Place
+    SET number_contract = p_number_contract
+    WHERE id_place = ANY(p_place_ids);
+END;
+$BODY$;
+ALTER PROCEDURE public.edit_lease_contract(integer, integer, integer, numeric, date, date, integer[])
+    OWNER TO postgres;
