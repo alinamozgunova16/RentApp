@@ -1,0 +1,15 @@
+CREATE OR REPLACE FUNCTION public.check_place_availability()
+    RETURNS trigger
+    LANGUAGE 'plpgsql'
+    COST 100
+    VOLATILE NOT LEAKPROOF
+AS $BODY$
+BEGIN
+    IF NEW.number_contract IS NOT NULL AND OLD.number_contract IS NOT NULL THEN
+        RAISE EXCEPTION 'Помещение уже занято другим договором';
+    END IF;
+    RETURN NEW;
+END;
+$BODY$;
+ALTER FUNCTION public.check_place_availability()
+    OWNER TO postgres;
